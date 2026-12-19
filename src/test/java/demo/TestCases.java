@@ -3,6 +3,7 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebElement;
+import org.testng.annotations.DataProvider;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeDriverService;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -491,6 +492,166 @@ public void testCase04() {
     );
 }
 
+@Test(
+    dataProvider = "excelData",
+    dataProviderClass = ExcelDataProvider.class
+)
+public void testCase05(String searchItem) {
+
+    Wrappers wrapper = new Wrappers(driver);
+
+    long targetViews = 100000000L; // 10 Crore
+    long totalViews = 0;
+
+    java.util.Set<String> processedVideos =
+        new java.util.HashSet<>();
+
+    try {
+        // Step 1: Search for the keyword
+        String searchUrl =
+            "https://www.youtube.com/results?search_query="
+            + java.net.URLEncoder.encode(
+                searchItem,
+                java.nio.charset.StandardCharsets.UTF_8
+            );
+
+        driver.get(searchUrl);
+
+        WebDriverWait wait =
+            new WebDriverWait(driver, Duration.ofSeconds(20));
+
+        By videoLocator =
+            By.cssSelector("ytd-video-renderer");
+
+        wait.until(
+            ExpectedConditions.presenceOfAllElementsLocatedBy(
+                videoLocator
+            )
+        );
+
+        int noNewResultsCount = 0;
+
+        // Step 2: Collect views until 10 Crore is reached
+        while (totalViews < targetViews &&
+               noNewResultsCount < 3) {
+
+            java.util.List<WebElement> videos =
+                driver.findElements(videoLocator);
+
+            int previousCount = processedVideos.size();
+
+            for (WebElement video : videos) {
+
+                String videoUrl;
+
+                try {
+                    videoUrl = video.findElement(
+                        By.cssSelector("a#video-title")
+                    ).getAttribute("href");
+
+                } catch (Exception e) {
+                    continue;
+                }
+
+                // Avoid counting the same video twice
+                if (videoUrl == null ||
+                    videoUrl.isEmpty() ||
+                    processedVideos.contains(videoUrl)) {
+                    continue;
+                }
+
+                processedVideos.add(videoUrl);
+
+                long views = 0;
+
+                java.util.List<WebElement> metadata =
+                    video.findElements(
+                        By.cssSelector("#metadata-line span")
+                    );
+
+                for (WebElement item : metadata) {
+
+                    String viewText = item.getText().trim();
+
+                    if (viewText.toLowerCase().contains("view")) {
+                        views = convertViewsToNumber(viewText);
+                        break;
+                    }
+                }
+
+                totalViews += views;
+
+                System.out.println(
+                    "Search: " + searchItem
+                    + " | Video: " + videoUrl
+                    + " | Views: " + views
+                    + " | Total Views: " + totalViews
+                );
+
+                if (totalViews >= targetViews) {
+                    break;
+                }
+            }
+
+            // Step 3: Check whether new videos were loaded
+            if (processedVideos.size() == previousCount) {
+                noNewResultsCount++;
+            } else {
+                noNewResultsCount = 0;
+            }
+
+            // Step 4: Scroll down to load more videos
+            if (totalViews < targetViews &&
+                noNewResultsCount < 3) {
+
+                int previousVideoCount = videos.size();
+
+                wrapper.scrollPageDown();
+
+                try {
+                    wait.until(
+                        ExpectedConditions
+                            .numberOfElementsToBeMoreThan(
+                                videoLocator,
+                                previousVideoCount
+                            )
+                    );
+
+                } catch (
+                    org.openqa.selenium.TimeoutException e
+                ) {
+                    noNewResultsCount++;
+                }
+            }
+        }
+
+        // Step 5: Print final results
+        System.out.println("\n========== FINAL RESULT ==========");
+        System.out.println("Search Item: " + searchItem);
+        System.out.println(
+            "Total Videos Processed: " + processedVideos.size()
+        );
+        System.out.println("Total Views: " + totalViews);
+        System.out.println("Target Views: " + targetViews);
+
+        if (totalViews >= targetViews) {
+            System.out.println("10 Crore views target reached.");
+        } else {
+            System.out.println(
+                "Could not reach 10 Crore with loaded results."
+            );
+        }
+
+        System.out.println("=================================");
+
+    } catch (Exception e) {
+        System.out.println(
+            "Error processing search item: " + searchItem
+        );
+        e.printStackTrace();
+        throw new RuntimeException(e);
+    }
+}
 
 
 private long convertViewsToNumber(String viewText) {
@@ -526,8 +687,6 @@ private long convertViewsToNumber(String viewText) {
         return 0;
     }
 }
-
-
 
         /*
          * Do not change the provided methods unless necessary, they will help in
