@@ -1,5 +1,5 @@
 package demo;
-
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebElement;
@@ -31,6 +31,503 @@ public class TestCases extends ExcelDataProvider{ // Lets us read the data
          * Follow `testCase01` `testCase02`... format or what is provided in
          * instructions
          */
+
+@Test
+public void testCase01() {
+
+    Wrappers wrapper = new Wrappers(driver);
+
+    driver.get("https://www.youtube.com");
+
+    SoftAssert softAssert = new SoftAssert();
+
+    softAssert.assertEquals(
+        driver.getCurrentUrl(),
+        "https://www.youtube.com/",
+        "YouTube URL is incorrect"
+    );
+
+    By aboutButton = By.xpath("//a[contains(@href,'/about')]");
+
+    wrapper.scrollToElement(aboutButton);
+
+    wrapper.click(aboutButton);
+
+    By aboutMessage = By.tagName("body");
+
+    String message = wrapper.getText(aboutMessage);
+
+    System.out.println(message);
+
+    softAssert.assertAll();
+}
+
+
+// @Test
+// public void testCase02() {
+//     Wrappers wrapper = new Wrappers(driver);
+//     SoftAssert softAssert = new SoftAssert();
+
+//     // Open Films / Movies tab
+//     // Open YouTube homepage
+// driver.get("https://www.youtube.com");
+// java.util.List<WebElement> links =
+//     driver.findElements(By.tagName("a"));
+
+// for (WebElement link : links) {
+//     String text = link.getText().trim();
+//     String href = link.getAttribute("href");
+
+//     if (text.toLowerCase().contains("film")
+//             || text.toLowerCase().contains("movie")) {
+//         System.out.println("Link Text: " + text);
+//         System.out.println("Link URL: " + href);
+//     }
+// }
+
+// By filmsTab = By.xpath(
+//     "//a[contains(@href,'/feed/storefront')]"
+// );
+
+// wrapper.click(filmsTab);
+//     // Locate Top Selling section
+//     By topSellingCarousel = By.xpath(
+//         "//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//div[@id='dismissible']"
+//     );
+
+//     By nextButton = By.xpath(
+//         "//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//button[@aria-label='Next']"
+//     );
+
+//     By movieLocator = By.xpath(
+//         "//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//ytd-grid-movie-renderer"
+//     );
+
+//     // Scroll to Top Selling section
+//     wrapper.scrollToElement(topSellingCarousel);
+
+//     // Scroll horizontally to the extreme right
+//     wrapper.clickNextUntilEnd(nextButton, movieLocator);
+
+//     // Get maturity rating of the last movie
+//     By maturityRatingLocator = By.xpath(
+//         "(//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//badge-shape[@role='img'])[last()]"
+//     );
+
+//     String maturityRating = wrapper.getText(maturityRatingLocator).trim();
+
+//     System.out.println("Last Movie Maturity Rating: " + maturityRating);
+
+//     // Soft Assert: Movie should be marked A for Mature
+//     softAssert.assertEquals(
+//         maturityRating,
+//         "A",
+//         "Last movie is not marked A for Mature"
+//     );
+
+//     // Get category details of the last movie
+//     By categoryLocator = By.xpath(
+//         "(//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//span[contains(@class,'grid-movie-renderer-metadata')])[last()]"
+//     );
+
+//     String categoryDetails = wrapper.getText(categoryLocator).trim();
+
+//     // Extract category, excluding release year
+//     String category = categoryDetails.split("•")[0].trim();
+
+//     System.out.println("Last Movie Category: " + category);
+
+//     // Soft Assert: Movie category should exist
+//     softAssert.assertTrue(
+//         !category.isEmpty(),
+//         "Movie category is missing: " + categoryDetails
+//     );
+
+//     // Verify all soft assertions
+//     softAssert.assertAll();
+// }
+
+// @Test
+// public void testCase03() {
+//     Wrappers wrapper = new Wrappers(driver);
+//     SoftAssert softAssert = new SoftAssert();
+
+//     driver.get("https://www.youtube.com/");
+
+//     // Click the Music tab
+//     By musicTab = By.xpath(
+//         "//a[@href='/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ']"
+//     );
+
+//     wrapper.click(musicTab);
+
+//     // Locate the rightmost playlist in the first section
+//     By playlistNameLocator = By.xpath(
+//         "//span[contains(@class,'ytAttributedStringHost') and normalize-space()='Telugu Hits 2026']"
+//     );
+
+//     wrapper.scrollToElement(playlistNameLocator);
+
+//     String playlistName = wrapper.getText(playlistNameLocator);
+//     System.out.println("Playlist Name: " + playlistName);
+
+//     By songCountLocator = By.xpath(
+//         "//yt-lockup-metadata-view-model[.//span[normalize-space()='Telugu Hits 2026']]" +
+//         "/ancestor::yt-lockup-view-model[1]//div[contains(@class,'ytBadgeShapeText')]"
+//     );
+
+//     String songCountText = wrapper.getText(songCountLocator);
+
+//     int songCount = Integer.parseInt(
+//         songCountText.replaceAll("[^0-9]", "")
+//     );
+
+//     System.out.println("Number of Songs: " + songCount);
+
+//     softAssert.assertTrue(
+//         songCount <= 50,
+//         "Playlist contains more than 50 songs"
+//     );
+
+//     softAssert.assertAll();
+// }
+
+
+
+
+// @Test
+// public void testCase04() {
+//     Wrappers wrapper = new Wrappers(driver);
+
+//     // Open YouTube News directly
+//     driver.get("https://www.youtube.com/feed/news_destination");
+
+//     WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+
+//     // Wait for news posts to load
+//     By postLocator = By.cssSelector("ytd-post-renderer");
+
+//     wait.until(
+//         ExpectedConditions.numberOfElementsToBeMoreThan(postLocator, 2)
+//     );
+
+//     java.util.List<WebElement> posts =
+//         driver.findElements(postLocator);
+
+//     int totalLikes = 0;
+
+//     // Read the first three news posts
+//     for (int i = 0; i < 3; i++) {
+
+//         WebElement post = posts.get(i);
+
+//         // Get news title
+//         java.util.List<WebElement> titleElements =
+//             post.findElements(By.id("header"));
+
+//         String title = titleElements.isEmpty()
+//             ? "Title not available"
+//             : titleElements.get(0).getText();
+
+//         // Get news body
+//         java.util.List<WebElement> bodyElements =
+//             post.findElements(By.cssSelector("#home-content-text"));
+
+//         String body = bodyElements.isEmpty()
+//             ? "Body not available"
+//             : bodyElements.get(0).getText();
+
+//         System.out.println("\nNews Post " + (i + 1));
+//         System.out.println("Title: " + title);
+//         System.out.println("Body: " + body);
+
+//         // Get likes; missing likes means zero
+//         int likes = 0;
+
+//         java.util.List<WebElement> likeElements =
+//             post.findElements(By.cssSelector("#vote-count-middle"));
+
+//         if (!likeElements.isEmpty()) {
+//             String likeText = likeElements.get(0).getText().trim();
+
+//             if (!likeText.isEmpty()) {
+//                 try {
+//                     likes = Integer.parseInt(
+//                         likeText.replaceAll("[^0-9]", "")
+//                     );
+//                 } catch (NumberFormatException e) {
+//                     likes = 0;
+//                 }
+//             }
+//         }
+
+//         System.out.println("Likes: " + likes);
+
+//         totalLikes += likes;
+//     }
+
+//     System.out.println(
+//         "\nTotal Likes on First 3 News Posts: " + totalLikes
+//     );
+// }
+
+
+@Test
+public void testCase02() {
+
+    Wrappers wrapper = new Wrappers(driver);
+    SoftAssert softAssert = new SoftAssert();
+
+    driver.get("https://www.youtube.com/");
+
+By filmsTab = By.xpath(
+    "//a[contains(@href,'/feed/storefront')]"
+);
+
+wrapper.scrollToElement(filmsTab);
+wrapper.click(filmsTab);
+    // Locate Top Selling section
+    By topSellingCarousel = By.xpath(
+        "//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//div[@id='dismissible']"
+    );
+
+    By nextButton = By.xpath(
+        "//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//button[@aria-label='Next']"
+    );
+
+    By movieLocator = By.xpath(
+        "//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//ytd-grid-movie-renderer"
+    );
+
+    // Scroll to Top Selling section
+    wrapper.scrollToElement(topSellingCarousel);
+
+    // Click Next arrows until the end
+    wrapper.clickNextUntilEnd(nextButton, movieLocator);
+
+    // Get maturity rating of last movie
+    By maturityRatingLocator = By.xpath(
+        "(//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//badge-shape[@role='img'])[last()]"
+    );
+
+    String maturityRating =
+        wrapper.getText(maturityRatingLocator).trim();
+
+    System.out.println(
+        "Last Movie Maturity Rating: " + maturityRating
+    );
+
+    softAssert.assertEquals(
+        maturityRating,
+        "A",
+        "Last movie is not marked A for Mature"
+    );
+
+    // Get category of last movie
+    By categoryLocator = By.xpath(
+        "(//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//span[contains(@class,'grid-movie-renderer-metadata')])[last()]"
+    );
+
+    String categoryDetails =
+        wrapper.getText(categoryLocator).trim();
+
+    String category = categoryDetails.split("•")[0].trim();
+
+    System.out.println("Last Movie Category: " + category);
+
+    softAssert.assertTrue(
+        !category.isEmpty(),
+        "Movie category is missing"
+    );
+
+    softAssert.assertAll();
+}
+
+
+
+@Test
+public void testCase03() {
+
+    Wrappers wrapper = new Wrappers(driver);
+    SoftAssert softAssert = new SoftAssert();
+
+    // Open YouTube homepage
+driver.get("https://www.youtube.com/");
+
+// Click Music tab
+By musicTab = By.xpath(
+    "//a[contains(@href,'UC-9-kyTW8ZkZNDHQJ6FgpwQ')]"
+);
+
+wrapper.scrollToElement(musicTab);
+wrapper.click(musicTab);
+
+// Wait for Music page to load
+new WebDriverWait(driver, Duration.ofSeconds(20))
+    .until(ExpectedConditions.urlContains("UC-9-kyTW8ZkZNDHQJ6FgpwQ"));
+    
+    
+    // Locate the rightmost playlist in the first section
+    By playlistNameLocator = By.xpath(
+        "//span[contains(@class,'ytAttributedStringHost') and normalize-space()='Telugu Hits 2026']"
+    );
+
+    wrapper.scrollToElement(playlistNameLocator);
+
+    String playlistName =
+        wrapper.getText(playlistNameLocator);
+
+    System.out.println("Playlist Name: " + playlistName);
+
+    // Get number of songs
+    By songCountLocator = By.xpath(
+        "//yt-lockup-metadata-view-model[.//span[normalize-space()='Telugu Hits 2026']]" +
+        "/ancestor::yt-lockup-view-model[1]//div[contains(@class,'ytBadgeShapeText')]"
+    );
+
+    String songCountText =
+        wrapper.getText(songCountLocator);
+
+    int songCount = Integer.parseInt(
+        songCountText.replaceAll("[^0-9]", "")
+    );
+
+    System.out.println("Number of Songs: " + songCount);
+
+    softAssert.assertTrue(
+        songCount <= 50,
+        "Playlist contains more than 50 songs"
+    );
+
+    softAssert.assertAll();
+}
+
+
+@Test
+public void testCase04() {
+
+    Wrappers wrapper = new Wrappers(driver);
+
+    // Step 1: Open YouTube News directly
+    driver.get("https://www.youtube.com/feed/news_destination");
+
+    WebDriverWait wait = new WebDriverWait(
+        driver, Duration.ofSeconds(30)
+    );
+
+    // Step 2: Wait until at least 3 news posts are available
+    By postLocator = By.cssSelector("ytd-post-renderer");
+
+    wait.until(
+        ExpectedConditions.numberOfElementsToBeMoreThan(
+            postLocator, 2
+        )
+    );
+
+    // Step 3: Get the first 3 news posts
+    java.util.List<WebElement> posts =
+        driver.findElements(postLocator);
+
+    int totalLikes = 0;
+
+    for (int i = 0; i < 3; i++) {
+
+        WebElement post = posts.get(i);
+
+        // Get post title
+        java.util.List<WebElement> titleElements =
+            post.findElements(By.id("header"));
+
+        String title = titleElements.isEmpty()
+            ? "Title not available"
+            : titleElements.get(0).getText().trim();
+
+        // Get post body
+        java.util.List<WebElement> bodyElements =
+            post.findElements(
+                By.cssSelector("#home-content-text")
+            );
+
+        String body = bodyElements.isEmpty()
+            ? "Body not available"
+            : bodyElements.get(0).getText().trim();
+
+        // Get likes
+        int likes = 0;
+
+        java.util.List<WebElement> likeElements =
+            post.findElements(
+                By.cssSelector("#vote-count-middle")
+            );
+
+        if (!likeElements.isEmpty()) {
+
+            String likeText =
+                likeElements.get(0).getText().trim();
+
+            if (!likeText.isEmpty()) {
+                try {
+                    likes = Integer.parseInt(
+                        likeText.replaceAll("[^0-9]", "")
+                    );
+                } catch (NumberFormatException e) {
+                    likes = 0;
+                }
+            }
+        }
+
+        // Print post details
+        System.out.println("\nNews Post " + (i + 1));
+        System.out.println("Title: " + title);
+        System.out.println("Body: " + body);
+        System.out.println("Likes: " + likes);
+
+        totalLikes += likes;
+    }
+
+    // Step 4: Print total likes
+    System.out.println(
+        "\nTotal Likes on First 3 News Posts: " + totalLikes
+    );
+}
+
+
+
+private long convertViewsToNumber(String viewText) {
+
+    String value = viewText.toUpperCase()
+            .replace("VIEWS", "")
+            .replace("VIEW", "")
+            .replace(",", "")
+            .trim();
+
+    try {
+        if (value.endsWith("K")) {
+            return (long) (Double.parseDouble(
+                value.substring(0, value.length() - 1).trim()
+            ) * 1000);
+        }
+
+        if (value.endsWith("M")) {
+            return (long) (Double.parseDouble(
+                value.substring(0, value.length() - 1).trim()
+            ) * 1000000);
+        }
+
+        if (value.endsWith("B")) {
+            return (long) (Double.parseDouble(
+                value.substring(0, value.length() - 1).trim()
+            ) * 1000000000);
+        }
+
+        return (long) Double.parseDouble(value);
+
+    } catch (NumberFormatException e) {
+        return 0;
+    }
+}
+
+
 
         /*
          * Do not change the provided methods unless necessary, they will help in
