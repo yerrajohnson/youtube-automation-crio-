@@ -9,6 +9,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.List;
 
 public class Wrappers {
 
@@ -21,39 +22,71 @@ public class Wrappers {
     }
 
    public void click(By locator) {
+    WebElement element = wait.until(driver -> {
+        List<WebElement> elements = driver.findElements(locator);
 
-    WebElement element = wait.until(
-        ExpectedConditions.presenceOfElementLocated(locator)
-    );
+        for (WebElement item : elements) {
+            if (item.isDisplayed() && item.isEnabled()) {
+                return item;
+            }
+        }
+        return null;
+    });
 
     ((JavascriptExecutor) driver).executeScript(
-        "arguments[0].click();", element
+        "arguments[0].scrollIntoView({block: 'center'});", element
     );
+
+    wait.until(driver -> element.isDisplayed() && element.isEnabled());
+    element.click();
 }
 
-public void scrollPageDown() {
-    JavascriptExecutor js = (JavascriptExecutor) driver;
-    js.executeScript("window.scrollTo(0, document.documentElement.scrollHeight);");
-}
+    // Type text into an input element
+    public void type(By locator, String text) {
 
+        WebElement element = wait.until(
+            ExpectedConditions.visibilityOfElementLocated(locator)
+        );
+
+        element.clear();
+        element.sendKeys(text);
+    }
+
+    // Retrieve text from an element
     public String getText(By locator) {
+
         return wait.until(
             ExpectedConditions.visibilityOfElementLocated(locator)
         ).getText();
     }
 
+    // Scroll down to the bottom of the page
+    public void scrollPageDown() {
+
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+
+        js.executeScript(
+            "window.scrollTo(0, document.documentElement.scrollHeight);"
+        );
+    }
+
+    // Scroll an element into the visible area
     public void scrollToElement(By locator) {
+
         WebElement element = wait.until(
             ExpectedConditions.presenceOfElementLocated(locator)
         );
 
         JavascriptExecutor js = (JavascriptExecutor) driver;
-        js.executeScript("arguments[0].scrollIntoView(true);", element);
+
+        js.executeScript(
+            "arguments[0].scrollIntoView(true);", element
+        );
     }
 
-    
-
+    // Scroll a horizontal carousel to its rightmost position
     public void scrollToRight(By locator) {
+
         WebElement element = wait.until(
             ExpectedConditions.presenceOfElementLocated(locator)
         );
@@ -66,33 +99,35 @@ public void scrollPageDown() {
         );
     }
 
-   
-public void clickNextUntilEnd(By buttonLocator, By movieLocator) {
+    // Click Next until the carousel reaches its final position
+    public void clickNextUntilEnd(
+        By buttonLocator,
+        By movieLocator
+    ) {
 
-    while (true) {
+        while (true) {
 
-        java.util.List<WebElement> buttons =
-            driver.findElements(buttonLocator);
+            List<WebElement> buttons =
+                driver.findElements(buttonLocator);
 
-        if (buttons.isEmpty() || !buttons.get(0).isDisplayed()) {
-            break;
-        }
+            if (buttons.isEmpty() || !buttons.get(0).isDisplayed()) {
+                break;
+            }
 
-        WebElement button = buttons.get(0);
+            WebElement button = buttons.get(0);
 
-        if ("true".equals(button.getAttribute("aria-disabled"))) {
-            break;
-        }
+            if ("true".equals(button.getAttribute("aria-disabled"))) {
+                break;
+            }
 
-        // Click the Next arrow using the wrapper method
-        click(buttonLocator);
+            click(buttonLocator);
 
-        try {
-            Thread.sleep(500);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            break;
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
         }
     }
-}
 }

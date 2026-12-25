@@ -1,4 +1,5 @@
 package demo;
+import java.util.List;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
@@ -33,6 +34,7 @@ public class TestCases extends ExcelDataProvider{ // Lets us read the data
          * instructions
          */
 
+
 @Test
 public void testCase01() {
 
@@ -48,229 +50,31 @@ public void testCase01() {
         "YouTube URL is incorrect"
     );
 
-    By aboutButton = By.xpath("//a[contains(@href,'/about')]");
+    // Navigate to YouTube About page
+    driver.get("https://www.youtube.com/about/");
 
-    wrapper.scrollToElement(aboutButton);
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
 
-    wrapper.click(aboutButton);
+    // YouTube redirects to about.youtube
+    wait.until(ExpectedConditions.urlContains("about.youtube"));
 
+    // Retrieve About page content
     By aboutMessage = By.tagName("body");
+
+    wait.until(ExpectedConditions.presenceOfElementLocated(aboutMessage));
 
     String message = wrapper.getText(aboutMessage);
 
+    System.out.println("YouTube About Page Message:");
     System.out.println(message);
+
+    softAssert.assertTrue(
+        driver.getCurrentUrl().contains("about.youtube"),
+        "Failed to navigate to YouTube About page"
+    );
 
     softAssert.assertAll();
 }
-
-
-// @Test
-// public void testCase02() {
-//     Wrappers wrapper = new Wrappers(driver);
-//     SoftAssert softAssert = new SoftAssert();
-
-//     // Open Films / Movies tab
-//     // Open YouTube homepage
-// driver.get("https://www.youtube.com");
-// java.util.List<WebElement> links =
-//     driver.findElements(By.tagName("a"));
-
-// for (WebElement link : links) {
-//     String text = link.getText().trim();
-//     String href = link.getAttribute("href");
-
-//     if (text.toLowerCase().contains("film")
-//             || text.toLowerCase().contains("movie")) {
-//         System.out.println("Link Text: " + text);
-//         System.out.println("Link URL: " + href);
-//     }
-// }
-
-// By filmsTab = By.xpath(
-//     "//a[contains(@href,'/feed/storefront')]"
-// );
-
-// wrapper.click(filmsTab);
-//     // Locate Top Selling section
-//     By topSellingCarousel = By.xpath(
-//         "//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//div[@id='dismissible']"
-//     );
-
-//     By nextButton = By.xpath(
-//         "//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//button[@aria-label='Next']"
-//     );
-
-//     By movieLocator = By.xpath(
-//         "//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//ytd-grid-movie-renderer"
-//     );
-
-//     // Scroll to Top Selling section
-//     wrapper.scrollToElement(topSellingCarousel);
-
-//     // Scroll horizontally to the extreme right
-//     wrapper.clickNextUntilEnd(nextButton, movieLocator);
-
-//     // Get maturity rating of the last movie
-//     By maturityRatingLocator = By.xpath(
-//         "(//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//badge-shape[@role='img'])[last()]"
-//     );
-
-//     String maturityRating = wrapper.getText(maturityRatingLocator).trim();
-
-//     System.out.println("Last Movie Maturity Rating: " + maturityRating);
-
-//     // Soft Assert: Movie should be marked A for Mature
-//     softAssert.assertEquals(
-//         maturityRating,
-//         "A",
-//         "Last movie is not marked A for Mature"
-//     );
-
-//     // Get category details of the last movie
-//     By categoryLocator = By.xpath(
-//         "(//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//span[contains(@class,'grid-movie-renderer-metadata')])[last()]"
-//     );
-
-//     String categoryDetails = wrapper.getText(categoryLocator).trim();
-
-//     // Extract category, excluding release year
-//     String category = categoryDetails.split("•")[0].trim();
-
-//     System.out.println("Last Movie Category: " + category);
-
-//     // Soft Assert: Movie category should exist
-//     softAssert.assertTrue(
-//         !category.isEmpty(),
-//         "Movie category is missing: " + categoryDetails
-//     );
-
-//     // Verify all soft assertions
-//     softAssert.assertAll();
-// }
-
-// @Test
-// public void testCase03() {
-//     Wrappers wrapper = new Wrappers(driver);
-//     SoftAssert softAssert = new SoftAssert();
-
-//     driver.get("https://www.youtube.com/");
-
-//     // Click the Music tab
-//     By musicTab = By.xpath(
-//         "//a[@href='/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ']"
-//     );
-
-//     wrapper.click(musicTab);
-
-//     // Locate the rightmost playlist in the first section
-//     By playlistNameLocator = By.xpath(
-//         "//span[contains(@class,'ytAttributedStringHost') and normalize-space()='Telugu Hits 2026']"
-//     );
-
-//     wrapper.scrollToElement(playlistNameLocator);
-
-//     String playlistName = wrapper.getText(playlistNameLocator);
-//     System.out.println("Playlist Name: " + playlistName);
-
-//     By songCountLocator = By.xpath(
-//         "//yt-lockup-metadata-view-model[.//span[normalize-space()='Telugu Hits 2026']]" +
-//         "/ancestor::yt-lockup-view-model[1]//div[contains(@class,'ytBadgeShapeText')]"
-//     );
-
-//     String songCountText = wrapper.getText(songCountLocator);
-
-//     int songCount = Integer.parseInt(
-//         songCountText.replaceAll("[^0-9]", "")
-//     );
-
-//     System.out.println("Number of Songs: " + songCount);
-
-//     softAssert.assertTrue(
-//         songCount <= 50,
-//         "Playlist contains more than 50 songs"
-//     );
-
-//     softAssert.assertAll();
-// }
-
-
-
-
-// @Test
-// public void testCase04() {
-//     Wrappers wrapper = new Wrappers(driver);
-
-//     // Open YouTube News directly
-//     driver.get("https://www.youtube.com/feed/news_destination");
-
-//     WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
-
-//     // Wait for news posts to load
-//     By postLocator = By.cssSelector("ytd-post-renderer");
-
-//     wait.until(
-//         ExpectedConditions.numberOfElementsToBeMoreThan(postLocator, 2)
-//     );
-
-//     java.util.List<WebElement> posts =
-//         driver.findElements(postLocator);
-
-//     int totalLikes = 0;
-
-//     // Read the first three news posts
-//     for (int i = 0; i < 3; i++) {
-
-//         WebElement post = posts.get(i);
-
-//         // Get news title
-//         java.util.List<WebElement> titleElements =
-//             post.findElements(By.id("header"));
-
-//         String title = titleElements.isEmpty()
-//             ? "Title not available"
-//             : titleElements.get(0).getText();
-
-//         // Get news body
-//         java.util.List<WebElement> bodyElements =
-//             post.findElements(By.cssSelector("#home-content-text"));
-
-//         String body = bodyElements.isEmpty()
-//             ? "Body not available"
-//             : bodyElements.get(0).getText();
-
-//         System.out.println("\nNews Post " + (i + 1));
-//         System.out.println("Title: " + title);
-//         System.out.println("Body: " + body);
-
-//         // Get likes; missing likes means zero
-//         int likes = 0;
-
-//         java.util.List<WebElement> likeElements =
-//             post.findElements(By.cssSelector("#vote-count-middle"));
-
-//         if (!likeElements.isEmpty()) {
-//             String likeText = likeElements.get(0).getText().trim();
-
-//             if (!likeText.isEmpty()) {
-//                 try {
-//                     likes = Integer.parseInt(
-//                         likeText.replaceAll("[^0-9]", "")
-//                     );
-//                 } catch (NumberFormatException e) {
-//                     likes = 0;
-//                 }
-//             }
-//         }
-
-//         System.out.println("Likes: " + likes);
-
-//         totalLikes += likes;
-//     }
-
-//     System.out.println(
-//         "\nTotal Likes on First 3 News Posts: " + totalLikes
-//     );
-// }
 
 
 @Test
@@ -279,40 +83,69 @@ public void testCase02() {
     Wrappers wrapper = new Wrappers(driver);
     SoftAssert softAssert = new SoftAssert();
 
-    driver.get("https://www.youtube.com/");
+    // Step 1: Open YouTube
+    driver.get("https://www.youtube.com");
 
-By filmsTab = By.xpath(
-    "//a[contains(@href,'/feed/storefront')]"
-);
+    // Step 2: Click More
+    By moreButton = By.cssSelector(
+        "ytd-guide-entry-renderer a[title='More']"
+    );
+    wrapper.click(moreButton);
 
-wrapper.scrollToElement(filmsTab);
-wrapper.click(filmsTab);
-    // Locate Top Selling section
+    // Step 3: Click Movies & TV
+    By filmsTab = By.cssSelector(
+        "ytd-guide-entry-renderer a[title='Movies & TV']"
+    );
+
+    new WebDriverWait(driver, Duration.ofSeconds(15))
+        .until(ExpectedConditions.visibilityOfElementLocated(filmsTab));
+
+    wrapper.click(filmsTab);
+
+    new WebDriverWait(driver, Duration.ofSeconds(20))
+        .until(ExpectedConditions.urlContains("/feed/storefront"));
+
+    System.out.println("Successfully navigated to Movies & TV.");
+
+    // Step 4: Locate Top Selling carousel
     By topSellingCarousel = By.xpath(
-        "//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//div[@id='dismissible']"
+        "//*[normalize-space()='Top selling']" +
+        "/ancestor::ytd-shelf-renderer[1]//div[@id='dismissible']"
     );
 
     By nextButton = By.xpath(
-        "//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//button[@aria-label='Next']"
+        "//*[normalize-space()='Top selling']" +
+        "/ancestor::ytd-shelf-renderer[1]//button[@aria-label='Next']"
     );
 
     By movieLocator = By.xpath(
-        "//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//ytd-grid-movie-renderer"
+        "//*[normalize-space()='Top selling']" +
+        "/ancestor::ytd-shelf-renderer[1]//ytd-grid-movie-renderer"
     );
 
-    // Scroll to Top Selling section
     wrapper.scrollToElement(topSellingCarousel);
 
-    // Click Next arrows until the end
+    // Step 5: Click Next until the carousel reaches the end
     wrapper.clickNextUntilEnd(nextButton, movieLocator);
 
-    // Get maturity rating of last movie
-    By maturityRatingLocator = By.xpath(
-        "(//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//badge-shape[@role='img'])[last()]"
+    // Step 6: Get the last movie card
+    By lastMovieLocator = By.xpath(
+        "(//*[normalize-space()='Top selling']" +
+        "/ancestor::ytd-shelf-renderer[1]" +
+        "//ytd-grid-movie-renderer)[last()]"
     );
 
-    String maturityRating =
-        wrapper.getText(maturityRatingLocator).trim();
+    WebElement lastMovie = driver.findElement(lastMovieLocator);
+
+    // Step 7: Get maturity rating (A)
+    By maturityRatingLocator = By.cssSelector(
+        "badge-shape.ytBadgeShapeMedia .ytBadgeShapeText"
+    );
+
+    String maturityRating = lastMovie
+        .findElement(maturityRatingLocator)
+        .getText()
+        .trim();
 
     System.out.println(
         "Last Movie Maturity Rating: " + maturityRating
@@ -324,13 +157,15 @@ wrapper.click(filmsTab);
         "Last movie is not marked A for Mature"
     );
 
-    // Get category of last movie
-    By categoryLocator = By.xpath(
-        "(//*[normalize-space()='Top selling']/ancestor::ytd-shelf-renderer[1]//span[contains(@class,'grid-movie-renderer-metadata')])[last()]"
+    // Step 8: Get movie category
+    By categoryLocator = By.cssSelector(
+        "span.grid-movie-renderer-metadata"
     );
 
-    String categoryDetails =
-        wrapper.getText(categoryLocator).trim();
+    String categoryDetails = lastMovie
+        .findElement(categoryLocator)
+        .getText()
+        .trim();
 
     String category = categoryDetails.split("•")[0].trim();
 
@@ -352,42 +187,55 @@ public void testCase03() {
     Wrappers wrapper = new Wrappers(driver);
     SoftAssert softAssert = new SoftAssert();
 
-    // Open YouTube homepage
-driver.get("https://www.youtube.com/");
+    // Step 1: Open YouTube
+    driver.get("https://www.youtube.com");
 
-// Click Music tab
-By musicTab = By.xpath(
-    "//a[contains(@href,'UC-9-kyTW8ZkZNDHQJ6FgpwQ')]"
-);
+    // Step 2: Click More in the sidebar
+    By moreButton = By.cssSelector(
+        "ytd-guide-entry-renderer a[title='More']"
+    );
 
-wrapper.scrollToElement(musicTab);
-wrapper.click(musicTab);
+    wrapper.click(moreButton);
 
-// Wait for Music page to load
-new WebDriverWait(driver, Duration.ofSeconds(20))
-    .until(ExpectedConditions.urlContains("UC-9-kyTW8ZkZNDHQJ6FgpwQ"));
-    
-    
-    // Locate the rightmost playlist in the first section
+    // Step 3: Wait for Music link to become visible
+    By musicTab = By.cssSelector(
+        "ytd-guide-entry-renderer a[title='Music']"
+    );
+
+    new WebDriverWait(driver, Duration.ofSeconds(15))
+        .until(ExpectedConditions.visibilityOfElementLocated(musicTab));
+
+    // Step 4: Click Music
+    wrapper.click(musicTab);
+
+    new WebDriverWait(driver, Duration.ofSeconds(20))
+        .until(ExpectedConditions.urlContains(
+            "UC-9-kyTW8ZkZNDHQJ6FgpwQ"
+        ));
+
+    System.out.println("Successfully navigated to Music.");
+
+    // Step 5: Get playlist name
     By playlistNameLocator = By.xpath(
-        "//span[contains(@class,'ytAttributedStringHost') and normalize-space()='Telugu Hits 2026']"
+        "//span[contains(@class,'ytAttributedStringHost') " +
+        "and normalize-space()='Telugu Hits 2026']"
     );
 
     wrapper.scrollToElement(playlistNameLocator);
 
-    String playlistName =
-        wrapper.getText(playlistNameLocator);
+    String playlistName = wrapper.getText(playlistNameLocator).trim();
 
     System.out.println("Playlist Name: " + playlistName);
 
-    // Get number of songs
+    // Step 6: Get number of songs
     By songCountLocator = By.xpath(
-        "//yt-lockup-metadata-view-model[.//span[normalize-space()='Telugu Hits 2026']]" +
-        "/ancestor::yt-lockup-view-model[1]//div[contains(@class,'ytBadgeShapeText')]"
+        "//yt-lockup-metadata-view-model" +
+        "[.//span[normalize-space()='Telugu Hits 2026']]" +
+        "/ancestor::yt-lockup-view-model[1]" +
+        "//div[contains(@class,'ytBadgeShapeText')]"
     );
 
-    String songCountText =
-        wrapper.getText(songCountLocator);
+    String songCountText = wrapper.getText(songCountLocator);
 
     int songCount = Integer.parseInt(
         songCountText.replaceAll("[^0-9]", "")
@@ -395,6 +243,7 @@ new WebDriverWait(driver, Duration.ofSeconds(20))
 
     System.out.println("Number of Songs: " + songCount);
 
+    // Step 7: Validate playlist song count
     softAssert.assertTrue(
         songCount <= 50,
         "Playlist contains more than 50 songs"
@@ -402,7 +251,6 @@ new WebDriverWait(driver, Duration.ofSeconds(20))
 
     softAssert.assertAll();
 }
-
 
 @Test
 public void testCase04() {
@@ -492,6 +340,8 @@ public void testCase04() {
     );
 }
 
+
+
 @Test(
     dataProvider = "excelData",
     dataProviderClass = ExcelDataProvider.class
@@ -506,126 +356,165 @@ public void testCase05(String searchItem) {
     java.util.Set<String> processedVideos =
         new java.util.HashSet<>();
 
-    try {
-        // Step 1: Search for the keyword
-        String searchUrl =
-            "https://www.youtube.com/results?search_query="
-            + java.net.URLEncoder.encode(
-                searchItem,
-                java.nio.charset.StandardCharsets.UTF_8
-            );
+    int maxScrollAttempts = 12;
+    int scrollAttempts = 0;
+    int noNewResultsCount = 0;
 
-        driver.get(searchUrl);
+    try {
+        // Step 1: Open YouTube
+        driver.get("https://www.youtube.com");
 
         WebDriverWait wait =
-            new WebDriverWait(driver, Duration.ofSeconds(20));
+            new WebDriverWait(driver, Duration.ofSeconds(30));
 
+        // Step 2: Wait for YouTube page to load
+        wait.until(
+            ExpectedConditions.presenceOfElementLocated(
+                By.tagName("body")
+            )
+        );
+
+        // Step 3: Locate YouTube search box
+        By searchBox = By.cssSelector(
+            "input#search, input[name='search_query']"
+        );
+
+        By searchButton = By.cssSelector(
+            "button#search-icon-legacy, button[aria-label='Search']"
+        );
+
+        // Step 4: Search using the Excel value
+        wrapper.type(searchBox, searchItem);
+
+        System.out.println(
+            "Searching YouTube for: " + searchItem
+        );
+
+        wrapper.click(searchButton);
+
+        // Step 5: Wait for search results
         By videoLocator =
             By.cssSelector("ytd-video-renderer");
 
         wait.until(
-            ExpectedConditions.presenceOfAllElementsLocatedBy(
+            ExpectedConditions.presenceOfElementLocated(
                 videoLocator
             )
         );
 
-        int noNewResultsCount = 0;
-
-        // Step 2: Collect views until 10 Crore is reached
-        while (totalViews < targetViews &&
-               noNewResultsCount < 3) {
+        // Step 6: Collect video views
+        while (totalViews < targetViews
+                && scrollAttempts < maxScrollAttempts
+                && noNewResultsCount < 3) {
 
             java.util.List<WebElement> videos =
                 driver.findElements(videoLocator);
 
-            int previousCount = processedVideos.size();
+            int previousVideoCount = videos.size();
+            int previousProcessedCount = processedVideos.size();
 
             for (WebElement video : videos) {
-
-                String videoUrl;
-
-                try {
-                    videoUrl = video.findElement(
-                        By.cssSelector("a#video-title")
-                    ).getAttribute("href");
-
-                } catch (Exception e) {
-                    continue;
-                }
-
-                // Avoid counting the same video twice
-                if (videoUrl == null ||
-                    videoUrl.isEmpty() ||
-                    processedVideos.contains(videoUrl)) {
-                    continue;
-                }
-
-                processedVideos.add(videoUrl);
-
-                long views = 0;
-
-                java.util.List<WebElement> metadata =
-                    video.findElements(
-                        By.cssSelector("#metadata-line span")
-                    );
-
-                for (WebElement item : metadata) {
-
-                    String viewText = item.getText().trim();
-
-                    if (viewText.toLowerCase().contains("view")) {
-                        views = convertViewsToNumber(viewText);
-                        break;
-                    }
-                }
-
-                totalViews += views;
-
-                System.out.println(
-                    "Search: " + searchItem
-                    + " | Video: " + videoUrl
-                    + " | Views: " + views
-                    + " | Total Views: " + totalViews
-                );
 
                 if (totalViews >= targetViews) {
                     break;
                 }
+
+                try {
+                    String videoUrl = video.findElement(
+                        By.cssSelector("a#video-title")
+                    ).getAttribute("href");
+
+                    if (videoUrl == null
+                            || videoUrl.isEmpty()
+                            || processedVideos.contains(videoUrl)) {
+                        continue;
+                    }
+
+                    java.util.List<WebElement> metadataElements =
+                        video.findElements(
+                            By.cssSelector("#metadata-line, #metadata")
+                        );
+
+                    String metadataText = "";
+
+                    for (WebElement metadata : metadataElements) {
+                        metadataText += " " + metadata.getText();
+                    }
+
+                    java.util.regex.Pattern pattern =
+                        java.util.regex.Pattern.compile(
+                            "(?i)([0-9]+(?:[.,][0-9]+)?\\s*[KMB])"
+                            + "|([0-9,]+\\s*views?)"
+                        );
+
+                    java.util.regex.Matcher matcher =
+                        pattern.matcher(metadataText);
+
+                    long views = 0;
+                    String viewText = "Not found";
+
+                    if (matcher.find()) {
+                        viewText = matcher.group(1) != null
+                            ? matcher.group(1)
+                            : matcher.group(2);
+
+                        views = convertViewsToNumber(viewText);
+                    }
+
+                    processedVideos.add(videoUrl);
+                    totalViews += views;
+
+                    System.out.println(
+                        "Search: " + searchItem
+                        + " | Video: " + videoUrl
+                        + " | Views Text: " + viewText
+                        + " | Views: " + views
+                        + " | Total Views: " + totalViews
+                    );
+
+                } catch (
+                    org.openqa.selenium.StaleElementReferenceException e
+                ) {
+                    continue;
+                }
             }
 
-            // Step 3: Check whether new videos were loaded
-            if (processedVideos.size() == previousCount) {
+            if (processedVideos.size() == previousProcessedCount) {
                 noNewResultsCount++;
             } else {
                 noNewResultsCount = 0;
             }
 
-            // Step 4: Scroll down to load more videos
-            if (totalViews < targetViews &&
-                noNewResultsCount < 3) {
+            if (totalViews >= targetViews
+                    || scrollAttempts >= maxScrollAttempts
+                    || noNewResultsCount >= 3) {
+                break;
+            }
 
-                int previousVideoCount = videos.size();
+            wrapper.scrollPageDown();
+            scrollAttempts++;
 
-                wrapper.scrollPageDown();
+            try {
+                wait.until(
+                    ExpectedConditions.numberOfElementsToBeMoreThan(
+                        videoLocator,
+                        previousVideoCount
+                    )
+                );
 
-                try {
-                    wait.until(
-                        ExpectedConditions
-                            .numberOfElementsToBeMoreThan(
-                                videoLocator,
-                                previousVideoCount
-                            )
-                    );
+                noNewResultsCount = 0;
 
-                } catch (
-                    org.openqa.selenium.TimeoutException e
-                ) {
-                    noNewResultsCount++;
-                }
+            } catch (org.openqa.selenium.TimeoutException e) {
+                noNewResultsCount++;
+
+                System.out.println(
+                    "No additional videos loaded. Attempt: "
+                    + noNewResultsCount
+                );
             }
         }
 
-        // Step 5: Print final results
+        // Step 7: Print final result
         System.out.println("\n========== FINAL RESULT ==========");
         System.out.println("Search Item: " + searchItem);
         System.out.println(
@@ -633,25 +522,27 @@ public void testCase05(String searchItem) {
         );
         System.out.println("Total Views: " + totalViews);
         System.out.println("Target Views: " + targetViews);
+        System.out.println("Scroll Attempts: " + scrollAttempts);
 
         if (totalViews >= targetViews) {
             System.out.println("10 Crore views target reached.");
         } else {
-            System.out.println(
-                "Could not reach 10 Crore with loaded results."
-            );
+            System.out.println("10 Crore views target not reached.");
         }
 
         System.out.println("=================================");
 
     } catch (Exception e) {
+
         System.out.println(
             "Error processing search item: " + searchItem
         );
+
         e.printStackTrace();
         throw new RuntimeException(e);
     }
 }
+
 
 
 private long convertViewsToNumber(String viewText) {
